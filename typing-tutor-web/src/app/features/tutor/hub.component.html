@@ -1,0 +1,41 @@
+<div class="hub">
+  <nav class="menu">
+    <div class="menu-item">
+      Practice
+      <div class="dropdown">
+        @for (skill of skills; track skill.skillId) {
+          <button (click)="startPractice(skill.skillId)">{{ skill.skillName }}</button>
+        }
+        <a routerLink="/free-text">My Own Text</a>
+      </div>
+    </div>
+    <div class="menu-item">
+      Test
+      <div class="dropdown">
+        @for (skill of skills; track skill.skillId) {
+          <button (click)="startTest(skill.skillId)">{{ skill.skillName }}</button>
+        }
+      </div>
+    </div>
+    <a routerLink="/wordtris">Games</a>
+    <a routerLink="/progress">Progress</a>
+    <a routerLink="/options">Options</a>
+    <a routerLink="/learn">Learn</a>
+    <span class="spacer"></span>
+    @if (!auth.isGuest) {
+      <span class="user">{{ auth.currentUser() }}</span>
+    } @else {
+      <span class="user">Guest</span>
+    }
+    <button class="exit" (click)="logout()">Exit</button>
+  </nav>
+
+  <div class="stage">
+    <div class="record-banner">Welcome to Typing Tutor</div>
+    <div class="keyboard-row">
+      <app-hand side="left" />
+      <app-keyboard />
+      <app-hand side="right" />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+:root {
+  --bg-purple-dark: #241a38;
+  --bg-purple: #4a3470;
+  --bg-purple-light: #6b4f9e;
+  --gold: #d4a017;
+  --gold-light: #f5c542;
+  --key-tan: #e6b877;
+  --key-tan-dark: #c9963f;
+  --text-yellow: #f5e642;
+  --text-light: #f4f1fa;
+  --panel-bg: #f4f1fa;
+  --panel-text: #241a38;
+  --error-red: #c0392b;
+  --success-green: #6aa84f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(160deg, var(--bg-purple-dark), var(--bg-purple));
+  color: var(--text-light);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: var(--gold-light);
+}

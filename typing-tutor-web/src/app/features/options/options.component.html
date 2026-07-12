@@ -1,0 +1,71 @@
+<div class="results-page">
+  <div class="card">
+    <h1>Options</h1>
+
+    <label>
+      Show speed in
+      <select [ngModel]="settings().speedUnit" (ngModelChange)="update('speedUnit', $event)" name="speedUnit">
+        <option value="wpm">wpm</option>
+        <option value="cpm">cpm</option>
+      </select>
+    </label>
+
+    <label>
+      Test Duration (minutes)
+      <input
+        type="number"
+        min="1"
+        [ngModel]="settings().testDurationMinutes"
+        (ngModelChange)="update('testDurationMinutes', $event)"
+        name="testDurationMinutes"
+      />
+    </label>
+
+    <label>
+      Test Time
+      <select [ngModel]="settings().testTime" (ngModelChange)="update('testTime', $event)" name="testTime">
+        <option value="Count down">Count down</option>
+        <option value="Count up">Count up</option>
+      </select>
+    </label>
+
+    <label style="flex-direction: row; align-items: center; gap: 8px;">
+      <input
+        type="checkbox"
+        [ngModel]="settings().showKeyboardOnPractice"
+        (ngModelChange)="update('showKeyboardOnPractice', $event)"
+        name="showKeyboardOnPractice"
+      />
+      Show keyboard on Practice mode
+    </label>
+
+    <label style="flex-direction: row; align-items: center; gap: 8px;">
+      <input
+        type="checkbox"
+        [ngModel]="settings().soundEnabled"
+        (ngModelChange)="update('soundEnabled', $event)"
+        name="soundEnabled"
+      />
+      Sound effects
+    </label>
+
+    <label style="flex-direction: row; align-items: center; gap: 8px;">
+      <input
+        type="checkbox"
+        [ngModel]="settings().vocalInstructions"
+        (ngModelChange)="update('vocalInstructions', $event)"
+        name="vocalInstructions"
+      />
+      Vocal instructions
+    </label>
+
+    @if (saved()) {
+      <p style="color: var(--success-green);">Saved.</p>
+    }
+
+    <div class="actions">
+      <button class="primary-link" (click)="save()">Apply</button>
+      <a routerLink="/tutor">Back to Menu</a>
+    </div>
+  </div>
+</div>

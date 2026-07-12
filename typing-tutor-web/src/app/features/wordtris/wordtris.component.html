@@ -1,0 +1,37 @@
+<div class="wordtris">
+  @if (loading()) {
+    <p class="status">Loading…</p>
+  } @else {
+    <div class="hud">
+      <div class="stat">Score: {{ score() }}</div>
+      <div class="stat">Lives: {{ '❤️'.repeat(lives()) }}</div>
+      <div class="stat">Words: {{ completedWords() }}</div>
+      <button class="quit" (click)="backToMenu()">Quit</button>
+    </div>
+
+    <div class="playfield">
+      @for (word of words(); track word.id) {
+        <div
+          class="falling-word"
+          [class.matching]="typedText().length > 0 && word.text.startsWith(typedText())"
+          [style.left.%]="word.x"
+          [style.top.%]="word.y"
+        >
+          <span class="typed-part">{{ word.text.slice(0, typedText().length) }}</span
+          >{{ word.text.slice(typedText().length) }}
+        </div>
+      }
+
+      @if (gameOver()) {
+        <div class="game-over">
+          <h2>Game Over</h2>
+          <p>Score: {{ score() }} — {{ completedWords() }} words typed</p>
+          <button (click)="playAgain()">Play Again</button>
+          <button (click)="backToMenu()">Back to Menu</button>
+        </div>
+      }
+    </div>
+
+    <div class="typed-preview">{{ typedText() || 'Start typing a falling word…' }}</div>
+  }
+</div>

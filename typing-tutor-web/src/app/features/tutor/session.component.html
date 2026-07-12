@@ -1,0 +1,27 @@
+<div class="session">
+  @if (loading()) {
+    <p class="status">Loading…</p>
+  } @else if (loadError()) {
+    <p class="status error">{{ loadError() }}</p>
+    <button (click)="quit()">Back to menu</button>
+  } @else {
+    <div class="hud">
+      <div class="stat">Time: {{ session.elapsedSeconds() }}s</div>
+      <div class="stat">Errors: {{ session.errorCount() }}</div>
+      <div class="stat">Progress: {{ session.progressPercent() }}%</div>
+      <button class="quit" (click)="quit()">Quit</button>
+    </div>
+
+    <div class="text-display">
+      <span class="typed">{{ typedChars() }}</span
+      ><span class="current" [class.wrong]="!lastCorrect()">{{ session.currentChar() }}</span
+      ><span class="remaining">{{ remainingChars().slice(1) }}</span>
+    </div>
+
+    <div class="keyboard-row">
+      <app-hand side="left" [activeKey]="session.currentChar()" [previousKey]="session.previousChar()" />
+      <app-keyboard [activeKey]="session.currentChar()" [previousKey]="session.previousChar()" />
+      <app-hand side="right" [activeKey]="session.currentChar()" [previousKey]="session.previousChar()" />
+    </div>
+  }
+</div>

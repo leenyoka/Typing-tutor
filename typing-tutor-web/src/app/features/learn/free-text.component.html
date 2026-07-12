@@ -1,0 +1,21 @@
+<div class="results-page">
+  <div class="card wide">
+    <h1>My Own Text</h1>
+    <p>Paste or write text here to practice typing your own words.</p>
+
+    <textarea rows="8" [(ngModel)]="text" name="text" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px;"></textarea>
+
+    @if (error()) {
+      <p style="color: var(--error-red); margin-top: 8px;">{{ error() }}</p>
+    }
+    @if (saved()) {
+      <p style="color: var(--success-green); margin-top: 8px;">Saved.</p>
+    }
+
+    <div class="actions">
+      <button (click)="save()">Save</button>
+      <button (click)="practice()">Practice Now</button>
+      <a routerLink="/tutor">Back to Menu</a>
+    </div>
+  </div>
+</div>

@@ -35,9 +35,6 @@
                 </MenuItem>
                 <MenuItem Header="Games">
                     <MenuItem Header="WordTris" Click="playWordtris"/>
-                    <MenuItem Header="Bubbles" Click="playBubble"/>
-                    <!--<MenuItem Header="Clouds" Click="playClouds"/>-->
-                    
                 </MenuItem>
                 <MenuItem Header="View Keys" Click="ViewKeys"/>
                     
@@ -157,24 +154,34 @@
             <Button Canvas.Left="160" Canvas.Top="158" Content="SPACE" Height="36" Name="space" Width="200" IsEnabled="True" IsTabStop="False" Focusable="False" />
         </Canvas>
             
-        <Grid Name ="gridhands"  Margin="-95,229,0,55" >
-                
-                <Image Height="198" HorizontalAlignment="Left" Margin="-35,-21,0,0" Name="lefthand" Stretch="Fill" VerticalAlignment="Top" Width="208" Source="/Typing%20Tutor;component/Images/Hands/left.png" />
-                <Image Height="212" HorizontalAlignment="Left" Margin="740,-21,0,0" Name="righthand2" Stretch="Fill" VerticalAlignment="Top" Width="217" Source="/Typing%20Tutor;component/Images/Hands/right.png" />
-                <Image Height="28" HorizontalAlignment="Left" Margin="-7,38,0,0" Name="pinkieleftshift" Source="/Typing%20Tutor;component/Images/redDot.png" Stretch="Fill" VerticalAlignment="Top" Width="17" ToolTip="Shift" />
+        <Canvas Name="gridhands" Margin="-95,229,0,55" IsHitTestVisible="False">
+                <!-- Real hand illustrations shown beside the keyboard (not overlapping it), with a
+                     single colored dot marking whichever fingertip should press the next key. See
+                     the "Hand overlay" region in TouchType.xaml.cs (PositionDot). -->
+                <Image Name="lefthand" Height="198" HorizontalAlignment="Left" Margin="-35,-21,0,0"
+                       Stretch="Fill" VerticalAlignment="Top" Width="208"
+                       Source="/Typing%20Tutor;component/Images/Hands/left.png" />
+                <Image Name="righthand2" Height="212" HorizontalAlignment="Left" Margin="740,-21,0,0"
+                       Stretch="Fill" VerticalAlignment="Top" Width="217"
+                       Source="/Typing%20Tutor;component/Images/Hands/right.png" />
 
-                <Image Height="27" HorizontalAlignment="Left" Margin="-9,38,0,0" Name="leftPinkie" Stretch="Fill" VerticalAlignment="Top" Width="22" Source="/Typing%20Tutor;component/Images/myDot.png" />
-                <Image Height="30" HorizontalAlignment="Left" Margin="16,10,0,0" Name="leftRing" Source="/Typing%20Tutor;component/Images/myDot.png" Stretch="Fill" VerticalAlignment="Top" Width="28" />
-                <Image Height="32" HorizontalAlignment="Left" Margin="49,1,0,0" Name="leftMiddle" Source="/Typing%20Tutor;component/Images/myDot.png" Stretch="Fill" VerticalAlignment="Top" Width="28" />
-                <Image Height="31" HorizontalAlignment="Left" Margin="87,14,0,0" Name="leftIndex" Source="/Typing%20Tutor;component/Images/myDot.png" Stretch="Fill" VerticalAlignment="Top" Width="27" />
-                <Image Height="30" HorizontalAlignment="Left" Margin="125,79,0,0" Name="leftThumb" Source="/Typing%20Tutor;component/Images/myDot.png" Stretch="Fill" VerticalAlignment="Top" Width="25" />
-                <Image Height="30" HorizontalAlignment="Left" Margin="768,80,0,0" Name="rightThumb" Source="/Typing%20Tutor;component/Images/myDot.png" Stretch="Fill" VerticalAlignment="Top" Width="30" />
-                <Image Height="31" Margin="796,9,116,0" Name="rightIndex" Source="/Typing%20Tutor;component/Images/myDot.png" Stretch="Fill" VerticalAlignment="Top" />
-                <Image Height="33" HorizontalAlignment="Left" Margin="834,0,0,0" Name="rightMiddle" Source="/Typing%20Tutor;component/Images/myDot.png" Stretch="Fill" VerticalAlignment="Top" Width="31" />
-                <Image Height="34" HorizontalAlignment="Left" Margin="863,6,0,0" Name="rightRing" Source="/Typing%20Tutor;component/Images/myDot.png" Stretch="Fill" VerticalAlignment="Top" Width="35" />
-                <Image Height="31" HorizontalAlignment="Left" Margin="892,34,0,0" Name="rightPinkie" Source="/Typing%20Tutor;component/Images/myDot.png" Stretch="Fill" VerticalAlignment="Top" Width="28" />
-                <Image Height="31" HorizontalAlignment="Left" Margin="896,34,0,0" Name="pinkierightShift" Source="/Typing%20Tutor;component/Images/redDot.png" Stretch="Fill" VerticalAlignment="Top" Width="21" ToolTip="Shift" />
-            </Grid>
+                <Ellipse Name="leftDot" Width="22" Height="22" Visibility="Collapsed">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#F5C542" Offset="0" />
+                            <GradientStop Color="#D4A017" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Name="rightDot" Width="22" Height="22" Visibility="Collapsed">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#F5C542" Offset="0" />
+                            <GradientStop Color="#D4A017" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+            </Canvas>
 
         <Grid Name="gridNumPad" Margin="63,229,54,55">
 

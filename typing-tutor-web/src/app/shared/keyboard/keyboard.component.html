@@ -1,0 +1,9 @@
+<div class="keyboard">
+  @for (row of rows; track $index) {
+    <div class="row" [class.space-row]="row[0] === 'space'">
+      @for (key of row; track key) {
+        <div [class]="keyClasses(key)">{{ label(key) }}</div>
+      }
+    </div>
+  }
+</div>

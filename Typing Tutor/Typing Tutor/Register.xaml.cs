@@ -127,7 +127,7 @@ namespace Typing_Tutor
         public void Successful()
         {
             //Register User
-            User user = new User(txtUsername.Text, txtPassword.Password);
+            User user = new User(txtUsername.Text, PasswordHasher.Hash(txtPassword.Password));
             da.InsertUser(user);
 
             afterRegisteration af = new afterRegisteration(txtUsername.Text);

@@ -1,0 +1,27 @@
+<div class="results-page">
+  <div class="card wide">
+    <h1>Difficult Keys</h1>
+
+    @if (session.lastResult(); as result) {
+      @if (result.difficultKeys.length === 0) {
+        <p class="badge success">No difficult keys — great job!</p>
+      } @else {
+        <div class="dk-keyboard">
+          @for (row of rows; track $index) {
+            <div class="dk-row">
+              @for (key of row; track key) {
+                <div class="dk-key" [class.dk-hit]="isDifficult(key)">{{ label(key) }}</div>
+              }
+            </div>
+          }
+        </div>
+      }
+    } @else {
+      <p>No results yet.</p>
+    }
+
+    <div class="actions">
+      <a routerLink="/results">Back to Results</a>
+    </div>
+  </div>
+</div>

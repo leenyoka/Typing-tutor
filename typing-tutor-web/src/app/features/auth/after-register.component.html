@@ -1,0 +1,21 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <h1>Welcome!</h1>
+    <p>How would you like to start?</p>
+
+    <div class="radio-group">
+      <label>
+        <input type="radio" name="choice" value="tutor" [(ngModel)]="choice" />
+        Just the typing tutor
+      </label>
+      <label>
+        <input type="radio" name="choice" value="tutor-learner" [(ngModel)]="choice" />
+        Typing tutor + lessons
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="primary" (click)="continue()">Continue</button>
+    </div>
+  </div>
+</div>

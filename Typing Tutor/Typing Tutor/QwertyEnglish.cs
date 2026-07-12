@@ -483,5 +483,29 @@ namespace Typing_Tutor
             }
         }
 
+        #region Shift
+
+        private static readonly HashSet<char> ShiftedSymbols = new HashSet<char>
+        {
+            '~', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', '{', '}', '|', ':', '"', '<', '>', '?'
+        };
+
+        // A capital letter or shifted symbol requires holding Shift with the pinkie of the hand
+        // opposite the one pressing the letter (mirrors shift.cs's Leftshift/Rightshift, which are
+        // keyed off the letter's own hand and always resolve to the other hand's pinkie).
+        public bool NeedsShift(string key)
+        {
+            if (string.IsNullOrEmpty(key) || key.Length != 1) return false;
+            char c = key[0];
+            return (c >= 'A' && c <= 'Z') || ShiftedSymbols.Contains(c);
+        }
+
+        public string ShiftHand(string key, string prevKey)
+        {
+            return GetHand(key, prevKey) == "left" ? "right" : "left";
+        }
+
+        #endregion Shift
+
     }
 }

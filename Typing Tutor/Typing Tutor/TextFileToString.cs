@@ -29,7 +29,10 @@ namespace Typing_Tutor
         {
             try
             {
-                StreamReader sr = new StreamReader(FileName);
+                string resolvedPath = Path.IsPathRooted(FileName)
+                    ? FileName
+                    : Path.Combine(AppContext.BaseDirectory, FileName);
+                StreamReader sr = new StreamReader(resolvedPath);
                 string read = "";
                 //while (sr.Read() != -1)
                 //{

@@ -1,0 +1,111 @@
+.hub {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #eee9f7;
+  color: #241a38;
+  padding: 8px 16px;
+
+  a,
+  .menu-item {
+    color: #241a38;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    position: relative;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  .user {
+    font-weight: 600;
+    margin-right: 10px;
+  }
+
+  .exit {
+    background: var(--error-red);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+}
+
+.menu-item .dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  flex-direction: column;
+  min-width: 220px;
+  z-index: 10;
+  padding: 6px;
+
+  button,
+  a {
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #241a38;
+    text-decoration: none;
+    display: block;
+
+    &:hover {
+      background: #f0e9ff;
+    }
+  }
+}
+
+.menu-item:hover .dropdown {
+  display: flex;
+}
+
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 32px;
+}
+
+.record-banner {
+  background: linear-gradient(180deg, var(--gold-light), var(--gold));
+  color: #3a2a10;
+  padding: 16px 48px;
+  border-radius: 24px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.keyboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
