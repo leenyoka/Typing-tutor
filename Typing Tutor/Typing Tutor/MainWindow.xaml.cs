@@ -123,11 +123,7 @@ namespace Typing_Tutor
         public bool hasRightPassword(string username, string password)
         {
             User user = da.GetaUser(username);
-            if (user.Password == password)
-            {
-                return true;
-            }
-            return false;
+            return PasswordHasher.Verify(password, user.Password);
         }
 
         //checks if the pass username matches a user in the database

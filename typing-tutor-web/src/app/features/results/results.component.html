@@ -1,0 +1,45 @@
+<div class="results-page">
+  @if (session.lastResult(); as result) {
+    <div class="card">
+      <h1>{{ result.mode === 'test' ? 'Test' : 'Practice' }} Complete</h1>
+      <p class="skill">{{ skillName(result.skillId) }}</p>
+
+      @if (result.accuracy === 100 && result.incorrectKeyStrokes === 0) {
+        <p class="badge success">Perfect run! 🎉</p>
+      }
+
+      <div class="stats-grid">
+        <div class="stat">
+          <span class="value">{{ result.speed }}</span>
+          <span class="label">{{ result.speedUnit.toUpperCase() }}</span>
+        </div>
+        <div class="stat">
+          <span class="value">{{ result.accuracy }}%</span>
+          <span class="label">Accuracy</span>
+        </div>
+        <div class="stat">
+          <span class="value">{{ result.durationSeconds }}s</span>
+          <span class="label">Duration</span>
+        </div>
+        <div class="stat">
+          <span class="value">{{ result.totalKeyStrokes }}</span>
+          <span class="label">Keystrokes</span>
+        </div>
+        <div class="stat">
+          <span class="value">{{ result.incorrectKeyStrokes }}</span>
+          <span class="label">Errors</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a routerLink="/results/hands">Hand Breakdown</a>
+        <a routerLink="/results/difficult-keys">Difficult Keys</a>
+        <a routerLink="/progress">Progress</a>
+        <a routerLink="/tutor" class="primary-link">Back to Menu</a>
+      </div>
+    </div>
+  } @else {
+    <p>No results yet — finish a practice or test session first.</p>
+    <a routerLink="/tutor">Back to Menu</a>
+  }
+</div>

@@ -1,0 +1,31 @@
+import { Routes } from '@angular/router';
+import { LoginComponent } from './features/auth/login.component';
+import { RegisterComponent } from './features/auth/register.component';
+import { AfterRegisterComponent } from './features/auth/after-register.component';
+import { HubComponent } from './features/tutor/hub.component';
+import { SessionComponent } from './features/tutor/session.component';
+import { ResultsComponent } from './features/results/results.component';
+import { HandResultsComponent } from './features/results/hand-results.component';
+import { DifficultKeysComponent } from './features/results/difficult-keys.component';
+import { ProgressComponent } from './features/progress/progress.component';
+import { LearnComponent } from './features/learn/learn.component';
+import { FreeTextComponent } from './features/learn/free-text.component';
+import { WordTrisComponent } from './features/wordtris/wordtris.component';
+import { OptionsComponent } from './features/options/options.component';
+
+export const routes: Routes = [
+  { path: '', component: LoginComponent },
+  { path: 'register', component: RegisterComponent },
+  { path: 'after-register', component: AfterRegisterComponent },
+  { path: 'tutor', component: HubComponent },
+  { path: 'tutor/session', component: SessionComponent },
+  { path: 'results', component: ResultsComponent },
+  { path: 'results/hands', component: HandResultsComponent },
+  { path: 'results/difficult-keys', component: DifficultKeysComponent },
+  { path: 'progress', component: ProgressComponent },
+  { path: 'learn', component: LearnComponent },
+  { path: 'free-text', component: FreeTextComponent },
+  { path: 'wordtris', component: WordTrisComponent },
+  { path: 'options', component: OptionsComponent },
+  { path: '**', redirectTo: '' },
+];

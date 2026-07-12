@@ -1,0 +1,9 @@
+<div class="hand">
+  <img [src]="image()" [alt]="alt()" />
+  @if (primaryDot(); as d) {
+    <div class="dot" [style.left.%]="d.x" [style.top.%]="d.y"></div>
+  }
+  @if (shiftDot(); as d) {
+    <div class="dot shift-dot" [style.left.%]="d.x" [style.top.%]="d.y"></div>
+  }
+</div>

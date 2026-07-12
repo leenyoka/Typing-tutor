@@ -1,0 +1,38 @@
+.hand {
+  position: relative;
+  width: 180px;
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    display: block;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+  }
+}
+
+.dot {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--gold-light), var(--gold) 70%);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5), 0 0 12px 4px rgba(212, 160, 23, 0.8);
+  animation: pulse 0.9s ease-in-out infinite;
+}
+
+.dot.shift-dot {
+  background: radial-gradient(circle at 35% 35%, #ff8a75, var(--error-red) 70%);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5), 0 0 12px 4px rgba(192, 57, 43, 0.8);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+}

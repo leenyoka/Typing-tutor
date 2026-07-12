@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using BussinessLayer;
@@ -1534,25 +1535,6 @@ namespace Typing_Tutor
         }
         #endregion WordTris
 
-        #region Bubble words
-
-        private void playBubble(object sender, RoutedEventArgs e)
-        {
-            if (manageTest.RunningNow)
-            {
-                pause();
-            }
-
-            GameOn.MainWindow mB = new GameOn.MainWindow(mystate.Backgroundmusic, mystate.Backgroundimage, mytheme.getmyTextColor(mystate.Textcolor));
-            this.Hide();
-
-            mB.Closing1 += new EventHandler(childClosing7);
-            mB.ShowDialog();
-        }
-
-        #endregion Bubble words
-
-
         #endregion Navigate away(different window)
 
 
@@ -3011,6 +2993,102 @@ namespace Typing_Tutor
         NumKeys Nk = new NumKeys();
         PressWatcher pressWatcher;
         //SoundManager soundSimulator;
+
+        #region Hand overlay
+        // Real hand illustrations shown beside the keyboard (Images/Hands/left.png, right.png,
+        // positioned in TouchType.xaml), each with a single colored dot marking whichever
+        // fingertip should press the next key. Dot positions are fixed percentages of each hand
+        // image's own size (not tied to keyboard layout), matching the web version's design.
+
+        private static readonly Size LeftHandSize = new Size(208, 198);
+        private static readonly Size RightHandSize = new Size(217, 212);
+
+        // Must match lefthand/righthand2's Margin in TouchType.xaml (their position within the
+        // shared gridhands Canvas).
+        private static readonly Point LeftHandImageOffset = new Point(-35, -21);
+        private static readonly Point RightHandImageOffset = new Point(740, -21);
+
+        private static readonly Dictionary<string, Point> LeftDotPositions = new Dictionary<string, Point>
+        {
+            { "pinkie", new Point(0.178 * LeftHandSize.Width, 0.366 * LeftHandSize.Height) },
+            { "ring", new Point(0.313 * LeftHandSize.Width, 0.232 * LeftHandSize.Height) },
+            { "middle", new Point(0.471 * LeftHandSize.Width, 0.192 * LeftHandSize.Height) },
+            { "index", new Point(0.651 * LeftHandSize.Width, 0.255 * LeftHandSize.Height) },
+            { "thumb", new Point(0.829 * LeftHandSize.Width, 0.581 * LeftHandSize.Height) },
+        };
+
+        private static readonly Dictionary<string, Point> RightDotPositions = new Dictionary<string, Point>
+        {
+            { "index", new Point(0.327 * RightHandSize.Width, 0.215 * RightHandSize.Height) },
+            { "middle", new Point(0.505 * RightHandSize.Width, 0.177 * RightHandSize.Height) },
+            { "ring", new Point(0.647 * RightHandSize.Width, 0.208 * RightHandSize.Height) },
+            { "pinkie", new Point(0.765 * RightHandSize.Width, 0.333 * RightHandSize.Height) },
+            { "thumb", new Point(0.198 * RightHandSize.Width, 0.547 * RightHandSize.Height) },
+        };
+
+        private static Brush CreateGlowBrush(Color inner, Color outer)
+        {
+            var brush = new RadialGradientBrush(inner, outer);
+            brush.Freeze();
+            return brush;
+        }
+
+        private static readonly Brush NormalDotBrush = CreateGlowBrush(Color.FromRgb(0xF5, 0xC5, 0x42), Color.FromRgb(0xD4, 0xA0, 0x17));
+        private static readonly Brush ShiftDotBrush = CreateGlowBrush(Color.FromRgb(0xFF, 0x8A, 0x75), Color.FromRgb(0xC0, 0x39, 0x2B));
+
+        public void simulateHandPress(string e)
+        {
+            string prevKey = (string)position7.Content;
+            PositionDot(leftDot, LeftDotPositions, "left", e, prevKey);
+            PositionDot(rightDot, RightDotPositions, "right", e, prevKey);
+        }
+
+        private void PositionDot(Ellipse dot, Dictionary<string, Point> positions, string side, string key, string prevKey)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                dot.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            string finger = null;
+            bool isShiftReach = false;
+
+            string primaryHand = qe.GetHand(key == " " ? " " : key, prevKey ?? "");
+            if (primaryHand == side)
+            {
+                finger = qe.GetFinger(key);
+            }
+            else if (qe.NeedsShift(key) && qe.ShiftHand(key, prevKey ?? "") == side)
+            {
+                finger = "pinkie";
+                isShiftReach = true;
+            }
+
+            if (finger == null || !positions.ContainsKey(finger))
+            {
+                dot.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            // Dot positions are computed relative to each hand image's own pixel space, but both
+            // dots live in the same shared gridhands Canvas, so the hand image's own offset within
+            // that canvas (its Margin in TouchType.xaml) has to be added back in.
+            Point imageOffset = side == "left" ? LeftHandImageOffset : RightHandImageOffset;
+            Point pos = positions[finger];
+            Canvas.SetLeft(dot, imageOffset.X + pos.X - dot.Width / 2);
+            Canvas.SetTop(dot, imageOffset.Y + pos.Y - dot.Height / 2);
+            dot.Fill = isShiftReach ? ShiftDotBrush : NormalDotBrush;
+            dot.Visibility = Visibility.Visible;
+        }
+
+        public void hideDots()
+        {
+            leftDot.Visibility = Visibility.Collapsed;
+            rightDot.Visibility = Visibility.Collapsed;
+        }
+
+        #endregion Hand overlay
 
 
         #region Move
@@ -4599,249 +4677,6 @@ namespace Typing_Tutor
 
         }
 
-        public void simulateHandPress(string e)
-        {
-            bool found = false;
-
-            hideDots();
-            string tempname = qe.GetInstructions2(e);
-            if (tempname == "space")
-            {
-                string spaceThumb = qe.thisSpacethumb((string)position7.Content);
-                //which thumb to use
-                if (spaceThumb.ToLower() == "left")
-                {
-                    leftThumb.Visibility = System.Windows.Visibility.Visible;
-                }
-                else if (spaceThumb.ToLower() == "right")
-                {
-                    rightThumb.Visibility = System.Windows.Visibility.Visible;
-                }
-
-                found = true;
-            }
-            else
-            {
-
-                foreach (Image img in gridhands.Children)
-                {
-                    if (img.Name.ToString().ToLower() == tempname.ToLower())
-                    {
-                        found = true;
-                        img.Visibility = System.Windows.Visibility.Visible;
-
-                        if (e == e.ToUpper())
-                        {
-                            //shift
-                            if (shift.Leftshift(e))
-                            {
-                                //leftPinkie.Visibility = System.Windows.Visibility.Visible;
-                                pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                            }
-                            else if (shift.Rightshift(e))
-                            {
-                                //rightPinkie.Visibility = System.Windows.Visibility.Visible;
-                                pinkierightShift.Visibility = System.Windows.Visibility.Visible;
-                            }
-                            break;
-                        }
-                    }
-                }
-
-            }
-
-
-            //if (!(found))
-            //{
-                //could be a symbol or a number
-            
-                simulatehandSymbol(e);
-            
-            //}
-        }
-
-        public void simulatehandSymbol(string e)
-        {
-            if (e == ";" || e == ":")
-            {
-                rightPinkie.Visibility = System.Windows.Visibility.Visible;
-
-                if (e == ":")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "/" || e == "?")
-            {
-                rightPinkie.Visibility = System.Windows.Visibility.Visible;
-                if (e == "?")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "[" || e == "{")
-            {
-                rightPinkie.Visibility = System.Windows.Visibility.Visible;
-                if (e == "{")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-
-            }
-            else if (e == "]" || e == "}")
-            {
-                rightPinkie.Visibility = System.Windows.Visibility.Visible;
-
-                if (e == "}")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "\\" || e == "|")
-            {
-                rightPinkie.Visibility = System.Windows.Visibility.Visible;
-                if (e == "|")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "'" || e == "\"")
-            {
-                rightPinkie.Visibility = System.Windows.Visibility.Visible;
-                if (e == "\"")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "," || e == "<")
-            {
-                rightMiddle.Visibility = System.Windows.Visibility.Visible;
-                if (e == "<")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "." || e == ">")
-            {
-                rightRing.Visibility = System.Windows.Visibility.Visible;
-                if (e == ">")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "-" || e == "_")
-            {
-                rightPinkie.Visibility = System.Windows.Visibility.Visible;
-                if (e == "_")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "=" || e == "+")
-            {
-                rightPinkie.Visibility = System.Windows.Visibility.Visible;
-                if (e == "+")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "(" || e == "9")
-            {
-                //rightMiddle.Visibility = System.Windows.Visibility.Visible;
-                rightRing.Visibility = System.Windows.Visibility.Visible;
-                if (e == "(")
-                {
-                pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == ")" || e == "0")
-            {
-                //rightMiddle.Visibility = System.Windows.Visibility.Visible;
-                rightPinkie.Visibility = System.Windows.Visibility.Visible;
-                if (e == ")")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                }
-
-            }
-            else if (e == "!" || e == "1")
-            {
-                
-                leftPinkie.Visibility = System.Windows.Visibility.Visible;
-                if (e == "!")
-                {
-                    pinkierightShift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "@" || e == "2")
-            {
-                //leftPinkie.Visibility = System.Windows.Visibility.Visible;
-                leftRing.Visibility = System.Windows.Visibility.Visible;
-                if (e == "@")
-                {
-                    pinkierightShift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "#" || e == "3")
-            {
-                //leftRing.Visibility = System.Windows.Visibility.Visible;
-                leftMiddle.Visibility = System.Windows.Visibility.Visible;
-                if (e == "#")
-                {
-                    pinkierightShift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "$" || e == "4")
-            {
-                //leftMiddle.Visibility = System.Windows.Visibility.Visible;
-                leftIndex.Visibility = System.Windows.Visibility.Visible;
-
-                if (e == "$")
-                {
-                    pinkierightShift.Visibility = System.Windows.Visibility.Visible;
-                }
-
-            }
-            else if (e == "%" || e == "5")
-            {
-                leftIndex.Visibility = System.Windows.Visibility.Visible;
-                if (e == "%")
-                {
-                    pinkierightShift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "^" || e == "6")
-            {
-                //leftIndex.Visibility = System.Windows.Visibility.Visible;
-                rightIndex.Visibility = System.Windows.Visibility.Visible;
-
-                if (e == "^")
-                {
-                    pinkierightShift.Visibility = System.Windows.Visibility.Visible;
-                }
-            }
-            else if (e == "&" || e == "7")
-            {
-                rightIndex.Visibility = System.Windows.Visibility.Visible;
-                
-                if (e == "&")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;  
-                }
-            }
-            else if (e == "*" || e == "8")
-            {
-                //rightIndex.Visibility = System.Windows.Visibility.Visible;
-                rightMiddle.Visibility = System.Windows.Visibility.Visible;
-                
-                if (e == "*")
-                {
-                    pinkieleftshift.Visibility = System.Windows.Visibility.Visible;
-                    
-                }
-            }
-        }
-
         public void BrownSymbols()
         {
 
@@ -5394,26 +5229,6 @@ namespace Typing_Tutor
         }
 
         #region NumPad
-        public void hideDots()
-        {
-            leftPinkie.Visibility = System.Windows.Visibility.Hidden;
-            leftRing.Visibility = System.Windows.Visibility.Hidden;
-            leftMiddle.Visibility = System.Windows.Visibility.Hidden;
-            leftIndex.Visibility = System.Windows.Visibility.Hidden;
-            leftThumb.Visibility = System.Windows.Visibility.Hidden;
-
-            rightPinkie.Visibility = System.Windows.Visibility.Hidden;
-            rightRing.Visibility = System.Windows.Visibility.Hidden;
-            rightMiddle.Visibility = System.Windows.Visibility.Hidden;
-            rightIndex.Visibility = System.Windows.Visibility.Hidden;
-            rightThumb.Visibility = System.Windows.Visibility.Hidden;
-
-            pinkieleftshift.Visibility = System.Windows.Visibility.Hidden;
-            pinkierightShift.Visibility = System.Windows.Visibility.Hidden;
-            //imgHands.Visibility = System.Windows.Visibility.Visible;
-        }
-
-
         public void hideNumHandImages()
         {
             numIndex.Visibility = System.Windows.Visibility.Hidden;
@@ -5505,31 +5320,6 @@ namespace Typing_Tutor
 
             return a;
         }
-
-        private void playClouds(object sender, RoutedEventArgs e)
-        {
-            //if (manageTest.RunningNow)
-            //{
-            //    pause();
-            //}
-
-            //Clouds.CloudStarter mb = new Clouds.CloudStarter(mystate.Backgroundmusic);
-            //mb.Closing3 += new EventHandler(cloudsClosing);
-            //this.Hide();
-            //mb.ShowDialog();
-
-
-            ////GameOn.MainWindow mB = new GameOn.MainWindow();
-            ////this.Hide();
-
-            ////mB.Closing1 += new EventHandler(childClosing7);
-            ////mB.ShowDialog();
-        }
-        public void cloudsClosing(object sender, EventArgs e)
-        {
-            this.ShowDialog();
-        }
-
 
         #region Settings
 

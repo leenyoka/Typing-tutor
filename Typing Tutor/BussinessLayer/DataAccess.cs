@@ -1,9 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Data.OleDb;
 using System.IO;
+using Microsoft.Data.Sqlite;
 
 namespace BussinessLayer
 {
@@ -14,37 +12,8 @@ namespace BussinessLayer
 
         public DataAccess()
         {
-            
-
-            //ConnectionString = "Provider=Microsoft.Jet.OLEDB.4.0;" +  // working
-            //        "Data Source=" + Directory.GetCurrentDirectory() + "\\TouchTyping.mdb";
-
-            //ConnectionString = "Provider=Microsoft.Jet.OLEDB.4.0;" +
-            //        "Data Source=" + Directory.GetCurrentDirectory() + "\\TouchTyping.mdb; User Id=admin;Password=" ;
-
-
-            ConnectionString = "Provider=Microsoft.Jet.OLEDB.4.0;" +  // working
-                    "Data Source=" + Directory.GetCurrentDirectory() + "\\TouchTyping.mdb";
-
-
-
-
-
-            //ConnectionString = "Driver={Microsoft Access Driver (*.mdb)};Dbq= "+ Directory.GetCurrentDirectory()+"\\TouchTyping.mdb ;Uid=Admin;Pwd=;" ;
-
-
-
-
-            //ConnectionString = "Provider=Microsoft.Jet.OLEDB.4.0;" +
-             //        "Data Source=Database/TouchTyping.mdb";
-
-            //ConnectionString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=TouchTyping.accdb";//not working
-
-
-            //ConnectionString = "Provider=Microsoft.Jet.OLEDB.4.0;" +
-            //        "Data Source=TouchTyping.mdb";
-
-           // ConnectionString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" + Directory.GetCurrentDirectory() + "\\TouchTyping.accdb;Persist Security Info=False;";//not working
+            string dbPath = Path.Combine(AppContext.BaseDirectory, "Database", "TouchTyping.db");
+            ConnectionString = "Data Source=" + dbPath;
         }
 
         public string ConnectionString
@@ -58,12 +27,12 @@ namespace BussinessLayer
         #region Insert User
         public void InsertUser(User user)
         {
-            
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string insertCommand = "INSERT INTO Users ([Username], [Password]) " +
                     "VALUES(@Username, @Password)";
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
+                SqliteCommand cmd = new SqliteCommand(insertCommand, con);
                 cmd.Parameters.AddWithValue("@Username", user.Username);
                 cmd.Parameters.AddWithValue("@Password", user.Password);
 
@@ -84,11 +53,11 @@ namespace BussinessLayer
         public void InsertUserSkill(UserSkill userSkill)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string insertCommand = "INSERT INTO UserSkills([Username], [SkillID] , [Speed], [Accuracy])" +
                     "VALUES(@Username, @SkillID, @Speed, @Accuracy)";
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
+                SqliteCommand cmd = new SqliteCommand(insertCommand, con);
                 cmd.Parameters.AddWithValue("@Username", userSkill.UserName);
                 cmd.Parameters.AddWithValue("@SkillID", userSkill.SkillID);
                 cmd.Parameters.AddWithValue("@Speed", userSkill.Speed);
@@ -111,13 +80,13 @@ namespace BussinessLayer
         public void InsertSkill(Skill skill)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string insertCommand = "INSERT INTO Skills([SkillID], [Skillname])" +
                     "VALUES(@SkillID, @Skillname)";
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
-                cmd.Parameters.AddWithValue("@Username", skill.SkillID);
-                cmd.Parameters.AddWithValue("@SkillID", skill.SkillName);
+                SqliteCommand cmd = new SqliteCommand(insertCommand, con);
+                cmd.Parameters.AddWithValue("@SkillID", skill.SkillID);
+                cmd.Parameters.AddWithValue("@Skillname", skill.SkillName);
 
                 try
                 {
@@ -136,31 +105,30 @@ namespace BussinessLayer
         public void InsertTest(Test test)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-                string insertCommand = "INSERT INTO Tests([TestID], [TotalNumberOfKeyStrokes],"+
+                string insertCommand = "INSERT INTO Tests([TestID], [TotalNumberOfKeyStrokes]," +
                 " [NumberOfIncorrectKeyStrokes], [Duration], [SkillID], [Testdate], [Testtime], [Username])" +
                     " VALUES(@TestID, @TotalNumberOfKeyStrokes," +
                 "@NumberOfIncorrectKeyStrokes, @Duration, @SkillID, @Date, @Time, @Username)";
 
 
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
-                //cmd.Parameters.AddWithValue("@TestID", test.TestID);
+                SqliteCommand cmd = new SqliteCommand(insertCommand, con);
                 cmd.Parameters.AddWithValue("@TestID", test.TestID);
-                cmd.Parameters.AddWithValue("@TotalNumberOfKeysStrokes", test.TotalNumberOfKeyStrokes);
+                cmd.Parameters.AddWithValue("@TotalNumberOfKeyStrokes", test.TotalNumberOfKeyStrokes);
                 cmd.Parameters.AddWithValue("@NumberOfIncorrectKeyStrokes", test.NumberOfinccorrectKeyStrokes);
                 cmd.Parameters.AddWithValue("@Duration", test.Duration);
                 cmd.Parameters.AddWithValue("@SkillID", test.SkillID);
                 cmd.Parameters.AddWithValue("@Date", test.Date);
                 cmd.Parameters.AddWithValue("@Time", test.Time);
                 cmd.Parameters.AddWithValue("@Username", test.Username);
-                
+
 
                 try
                 {
                     con.Open();
-                    int m = cmd.ExecuteNonQuery();
-                    
+                    cmd.ExecuteNonQuery();
+
                 }
                 catch (Exception ex)
                 {
@@ -174,11 +142,11 @@ namespace BussinessLayer
         public void InsertMode(Mode mode)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string insertCommand = "INSERT INTO Modes([ModeID], [Modename])" +
                     "VALUES(@ModeID, @Name)";
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
+                SqliteCommand cmd = new SqliteCommand(insertCommand, con);
                 cmd.Parameters.AddWithValue("@ModeID", mode.ModeID);
                 cmd.Parameters.AddWithValue("@Name", mode.Name);
 
@@ -199,12 +167,11 @@ namespace BussinessLayer
         public void InsertFile(File file)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string insertCommand = "INSERT INTO Files([Filename], [Location], [SkillID])" +
                     "VALUES(@Name, @Location, @SkillID)";
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
-                //cmd.Parameters.AddWithValue("@File", file.FileID);
+                SqliteCommand cmd = new SqliteCommand(insertCommand, con);
                 cmd.Parameters.AddWithValue("@Name", file.Name);
                 cmd.Parameters.AddWithValue("@Location", file.Location);
                 cmd.Parameters.AddWithValue("@SkillID", file.SkillID);
@@ -226,18 +193,18 @@ namespace BussinessLayer
         public void InsertTestDifficultKey(TestDifficultKeys DifficultKey)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string insertCommand = "INSERT INTO TestDifficultKeys ([TestID], [Keyname]) " +
                     "VALUES(@Testid, @Keyname)";
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
+                SqliteCommand cmd = new SqliteCommand(insertCommand, con);
                 cmd.Parameters.AddWithValue("@Testid", DifficultKey.TestID);
                 cmd.Parameters.AddWithValue("@Keyname", DifficultKey.Keyname);
 
                 try
                 {
                     con.Open();
-                    int m = cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
                 }
                 catch (Exception ex)
                 {
@@ -252,11 +219,11 @@ namespace BussinessLayer
         public void InsertPracticeDifficultKey(PracticeDifficultKeys DifficultKey)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string insertCommand = "INSERT INTO PracticeDifficultKeys ([Username],[SkillID] ,[Keyname]) " +
                     "VALUES(@Username, @SkillID ,@Keyname)";
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
+                SqliteCommand cmd = new SqliteCommand(insertCommand, con);
 
                 cmd.Parameters.AddWithValue("@Username", DifficultKey.Username);
                 cmd.Parameters.AddWithValue("@SkillID", DifficultKey.SkillID);
@@ -265,7 +232,7 @@ namespace BussinessLayer
                 try
                 {
                     con.Open();
-                    int m = cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
                 }
                 catch (Exception ex)
                 {
@@ -279,12 +246,12 @@ namespace BussinessLayer
         public void InsertUserSettings(UserSettings userSettings)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string insertCommand = "INSERT INTO Usersettings ([Username], [moName], [moValue]) " +
                     "VALUES(@Username, @moName, @moValue)";
 
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
+                SqliteCommand cmd = new SqliteCommand(insertCommand, con);
                 cmd.Parameters.AddWithValue("@Username", userSettings.Username);
                 cmd.Parameters.AddWithValue("@moName", userSettings.MoName);
                 cmd.Parameters.AddWithValue("@moValue", userSettings.MoValue);
@@ -302,7 +269,7 @@ namespace BussinessLayer
         }
         #endregion Insert User Settings
 
-        
+
         #endregion Insert
 
         #region Get
@@ -310,54 +277,54 @@ namespace BussinessLayer
         #region GetSkills
         public List<Skill> GetAllSkills()
         {
-            using(OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM Skills";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 List<Skill> skillsList = new List<Skill>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
-                    while(reader.Read())
+                    SqliteDataReader reader = cmd.ExecuteReader();
+                    while (reader.Read())
                     {
-                        Skill skill = new Skill(Convert.ToString(reader["Skillname"]),Convert.ToString(reader["SkillID"]));
+                        Skill skill = new Skill(Convert.ToString(reader["Skillname"]), Convert.ToString(reader["SkillID"]));
                         skillsList.Add(skill);
                     }
                     reader.Close();
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     throw new ApplicationException("could not read skills", ex);
                 }
                 return skillsList;
 
             }
-        }      
+        }
 
         #endregion GetSkills
 
         #region GetUserSkills
         public List<UserSkill> GetUserSkills(string username)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM UserSkills WHERE Username= @Username";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 cmd.Parameters.AddWithValue("@Username", username);
                 List<UserSkill> userskillsList = new List<UserSkill>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
                         UserSkill userSkill = new UserSkill(Convert.ToString(reader["Username"]), Convert.ToString(reader["SkillID"]),
                             Convert.ToString(reader["Speed"]), Convert.ToString(reader["Accuracy"]));
 
                         userskillsList.Add(userSkill);
-                        
-                        
+
+
                     }
                     reader.Close();
                 }
@@ -376,15 +343,15 @@ namespace BussinessLayer
         #region GetUsers
         public List<User> GetAllUsers()
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM Users";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 List<User> users = new List<User>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
                         User user = new User(Convert.ToString(reader["Username"]), Convert.ToString(reader["Password"]));
@@ -406,20 +373,20 @@ namespace BussinessLayer
         #region GetaUser
         public User GetaUser(string username)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM Users WHERE Username= @Username";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 cmd.Parameters.AddWithValue("@Username", username);
                 User user = new User();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
-                         user = new User(Convert.ToString(reader["Username"]), Convert.ToString(reader["Password"]));
-                        
+                        user = new User(Convert.ToString(reader["Username"]), Convert.ToString(reader["Password"]));
+
                     }
                     reader.Close();
                 }
@@ -437,23 +404,23 @@ namespace BussinessLayer
         #region Get User's tests
         public List<Test> GetUserTests(string Username)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM Tests WHERE Username=@Username";
-                
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 cmd.Parameters.AddWithValue("@Username", Username);
                 List<Test> tests = new List<Test>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
-                        
-                        Test test = new Test(Convert.ToString(reader["TestID"]),Convert.ToString(reader["TotalNumberOfkeyStrokes"]),
+
+                        Test test = new Test(Convert.ToString(reader["TestID"]), Convert.ToString(reader["TotalNumberOfKeyStrokes"]),
                             Convert.ToString(reader["NumberOfIncorrectKeyStrokes"]), Convert.ToString(reader["Duration"]),
-                            Convert.ToString(reader["SkillID"]),Convert.ToString(reader["Testdate"]), Convert.ToString(reader["Testtime"]), 
+                            Convert.ToString(reader["SkillID"]), Convert.ToString(reader["Testdate"]), Convert.ToString(reader["Testtime"]),
                             Convert.ToString(reader["Username"]));
 
                         tests.Add(test);
@@ -474,15 +441,15 @@ namespace BussinessLayer
         #region Get Modes
         public List<Mode> GetAllModes()
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM Modes";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 List<Mode> modes = new List<Mode>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
                         Mode mode = new Mode(Convert.ToString(reader["ModeID"]), Convert.ToString(reader["Modename"]));
@@ -504,22 +471,22 @@ namespace BussinessLayer
         #region Get Skill Files
         public List<File> GetSkillFiles(string SkillID)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM Files WHERE SkillID=@SkillID";
 
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 cmd.Parameters.AddWithValue("@SkillID", SkillID);
                 List<File> files = new List<File>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
                         File file = new File(Convert.ToString(reader["Filename"]),
                             Convert.ToString(reader["Location"]), Convert.ToString(reader["SkillID"]));
-                        
+
 
                         files.Add(file);
                     }
@@ -539,27 +506,21 @@ namespace BussinessLayer
         #region Get tests
         public List<Test> GetUserTests()
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM Tests";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 List<Test> tests = new List<Test>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
-
-                        //Test test = new Test(Convert.ToString(reader["TotalNumberOfKeyStrokes"]),
-                        //    Convert.ToString(reader["NumberOfIncorrectKeyStrokes"]), Convert.ToString(reader["Duration"]),
-                        //    Convert.ToString(reader["SkillID"]),Convert.ToString(reader["Testdate"]) ,Convert.ToString(reader["Testtime"]), 
-                        //    Convert.ToString(reader["Username"]));
-
-                        Test test = new Test(Convert.ToString(reader["TestID"]),Convert.ToString(reader["TotalNumberOfKeyStrokes"]), Convert.ToString(reader["NumberOfIncorrectKeyStrokes"]),
+                        Test test = new Test(Convert.ToString(reader["TestID"]), Convert.ToString(reader["TotalNumberOfKeyStrokes"]), Convert.ToString(reader["NumberOfIncorrectKeyStrokes"]),
                             Convert.ToString(reader["Duration"]), Convert.ToString(reader["SkillID"]), Convert.ToString(reader["Testdate"]),
                             Convert.ToString(reader["Testtime"]), Convert.ToString(reader["Username"]));
-                        
+
 
                         tests.Add(test);
                     }
@@ -579,16 +540,16 @@ namespace BussinessLayer
         #region Get a control
         public Control GetAControl(string controlname)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM ManageOptions WHERE Controlname = @Controlname";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 cmd.Parameters.AddWithValue("@Controlname", controlname);
                 Control control = new Control();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
 
@@ -610,20 +571,19 @@ namespace BussinessLayer
         #region Get a user skill
         public UserSkill GetASkill(string skillid, string username)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM UserSkills WHERE  Username = @username";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
 
 
                 cmd.Parameters.AddWithValue("@username", username);
-                //cmd.Parameters.AddWithValue("@skillid", skillid);
                 UserSkill userskill = new UserSkill();
                 try
 
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
                         string myid = Convert.ToString(reader["SkillID"]);
@@ -633,7 +593,6 @@ namespace BussinessLayer
                                 Convert.ToString(reader["Speed"]), Convert.ToString(reader["Accuracy"]));
                             break;
                         }
-                        //userskill = new Control(Convert.ToString(reader["Controlname"]), Convert.ToString(reader["Controlvalue"]));
                     }
                     reader.Close();
                 }
@@ -648,19 +607,19 @@ namespace BussinessLayer
 
         #endregion Get a userskill
 
-        #region Get an option 
+        #region Get an option
         public ManageOptions GetAnOption(string optionName)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-                string selectStatement = "SELECT * FROM manageOptions WHERE moName = @Controlname";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                string selectStatement = "SELECT * FROM ManageOptions WHERE moName = @Controlname";
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 cmd.Parameters.AddWithValue("@Controlname", optionName);
                 ManageOptions option = new ManageOptions();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
 
@@ -682,21 +641,21 @@ namespace BussinessLayer
         #region Get controls
         public List<Control> GetControls()
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM ManageOptions";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
 
                 List<Control> controls = new List<Control>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
 
-                       Control control = new Control(Convert.ToString(reader["Controlname"]), Convert.ToString(reader["Controlvalue"]));
-                       controls.Add(control);
+                        Control control = new Control(Convert.ToString(reader["Controlname"]), Convert.ToString(reader["Controlvalue"]));
+                        controls.Add(control);
                     }
                     reader.Close();
                 }
@@ -714,16 +673,16 @@ namespace BussinessLayer
         #region Get Options
         public List<ManageOptions> GetOptions()
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-                string selectStatement = "SELECT * FROM manageOptions";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                string selectStatement = "SELECT * FROM ManageOptions";
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
 
                 List<ManageOptions> options = new List<ManageOptions>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
 
@@ -746,28 +705,21 @@ namespace BussinessLayer
         #region Get Test's difficult keys
         public List<TestDifficultKeys> GetTestsDiffucultkeys(string testID)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM TestDifficultKeys WHERE TestID=@TestID";
 
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 cmd.Parameters.AddWithValue("@TestID", testID);
                 List<TestDifficultKeys> mydifKeys = new List<TestDifficultKeys>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
 
-                        TestDifficultKeys dk = new TestDifficultKeys(Convert.ToString(reader["TestID"]),Convert.ToString(reader["Keyname"]) );
-                        
-                        
-
-                        //Test test = new Test(Convert.ToString(reader["TotalNumberOfkeyStrokes"]),
-                        //    Convert.ToString(reader["NumberOfIncorrectKeyStrokes"]), Convert.ToString(reader["Duration"]),
-                        //    Convert.ToString(reader["ModeID"]), Convert.ToString(reader["Testdate"]), Convert.ToString(reader["Testtime"]),
-                        //    Convert.ToString(reader["Username"]));
+                        TestDifficultKeys dk = new TestDifficultKeys(Convert.ToString(reader["TestID"]), Convert.ToString(reader["Keyname"]));
 
                         mydifKeys.Add(dk);
                     }
@@ -787,28 +739,20 @@ namespace BussinessLayer
         #region Get All DifficultKeys
         public List<TestDifficultKeys> GetAllDiffucultkeys()
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM TestDifficultKeys";
 
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
-                //cmd.Parameters.AddWithValue("@TestID", testID);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 List<TestDifficultKeys> mydifKeys = new List<TestDifficultKeys>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
 
                         TestDifficultKeys dk = new TestDifficultKeys(Convert.ToString(reader["TestID"]), Convert.ToString(reader["Keyname"]));
-
-
-
-                        //Test test = new Test(Convert.ToString(reader["TotalNumberOfkeyStrokes"]),
-                        //    Convert.ToString(reader["NumberOfIncorrectKeyStrokes"]), Convert.ToString(reader["Duration"]),
-                        //    Convert.ToString(reader["ModeID"]), Convert.ToString(reader["Testdate"]), Convert.ToString(reader["Testtime"]),
-                        //    Convert.ToString(reader["Username"]));
 
                         mydifKeys.Add(dk);
                     }
@@ -828,20 +772,19 @@ namespace BussinessLayer
         #region PracticeDifficultskeys
         public List<PracticeDifficultKeys> GetPracticeDifficultKeys()
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM PracticeDifficultKeys";
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 List<PracticeDifficultKeys> difficultkeys = new List<PracticeDifficultKeys>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
                         PracticeDifficultKeys dk = new PracticeDifficultKeys(Convert.ToString(reader["Username"]),
                             Convert.ToString(reader["SkillID"]), Convert.ToString(reader["Keyname"]));
-                        //User user = new User(Convert.ToString(reader["Username"]), Convert.ToString(reader["Password"]));
                         difficultkeys.Add(dk);
                     }
                     reader.Close();
@@ -860,21 +803,21 @@ namespace BussinessLayer
         #region PracticeDifficultskeys
         public List<PracticeDifficultKeys> GetusersPracticeDifficultKeys(string username)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-                string selectStatement = "SELECT * FROM PracticeDifficultKeys WHERE Username = \""+ username+ "\"";
+                string selectStatement = "SELECT * FROM PracticeDifficultKeys WHERE Username = @Username";
 
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
+                cmd.Parameters.AddWithValue("@Username", username);
                 List<PracticeDifficultKeys> difficultkeys = new List<PracticeDifficultKeys>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
                         PracticeDifficultKeys dk = new PracticeDifficultKeys(Convert.ToString(reader["Username"]),
                             Convert.ToString(reader["SkillID"]), Convert.ToString(reader["Keyname"]));
-                        //User user = new User(Convert.ToString(reader["Username"]), Convert.ToString(reader["Password"]));
                         difficultkeys.Add(dk);
                     }
                     reader.Close();
@@ -894,22 +837,22 @@ namespace BussinessLayer
         #region Get user settings
         public List<UserSettings> GetUserSettings(string username)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM Usersettings WHERE Username = @username";
 
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 cmd.Parameters.AddWithValue("@username", username);
 
                 List<UserSettings> options = new List<UserSettings>();
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
 
-                        UserSettings controlll = new UserSettings(Convert.ToString(reader["Username"]),Convert.ToString(reader["moName"]), Convert.ToString(reader["moValue"]));
+                        UserSettings controlll = new UserSettings(Convert.ToString(reader["Username"]), Convert.ToString(reader["moName"]), Convert.ToString(reader["moValue"]));
                         options.Add(controlll);
                     }
                     reader.Close();
@@ -928,13 +871,13 @@ namespace BussinessLayer
         #region Get a user choice
         public UserSettings GetChoice(string username, string moName)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
                 string selectStatement = "SELECT * FROM Usersettings WHERE Username = @username " +
                     "AND moName = @moName";
 
 
-                OleDbCommand cmd = new OleDbCommand(selectStatement, con);
+                SqliteCommand cmd = new SqliteCommand(selectStatement, con);
                 cmd.Parameters.AddWithValue("@username", username);
                 cmd.Parameters.AddWithValue("@moName", moName);
 
@@ -942,11 +885,11 @@ namespace BussinessLayer
                 try
                 {
                     con.Open();
-                    OleDbDataReader reader = cmd.ExecuteReader();
+                    SqliteDataReader reader = cmd.ExecuteReader();
                     while (reader.Read())
                     {
 
-                        option = new UserSettings(Convert.ToString(reader["Username"]),Convert.ToString(reader["moName"]), Convert.ToString(reader["moValue"]));
+                        option = new UserSettings(Convert.ToString(reader["Username"]), Convert.ToString(reader["moName"]), Convert.ToString(reader["moValue"]));
                     }
                     reader.Close();
                 }
@@ -961,7 +904,6 @@ namespace BussinessLayer
 
         #endregion Get a user choice
 
-        
 
 
         #endregion Get
@@ -972,20 +914,19 @@ namespace BussinessLayer
         public void updateControl(Control control)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-                string command = @"UPDATE ManageOptions SET [Controlvalue] = ? WHERE [Controlname] = ?";
-                //string command = "UPDATE Control SET [Controlvalue] = '4' WHERE [Controlname] = 'Testduration'";
-                OleDbCommand cmd = new OleDbCommand(command, con);
-                cmd.Parameters.AddWithValue("Controlname", control.ControlName);
-                cmd.Parameters.AddWithValue("Controlvalue", control.ControlValue);
+                string command = "UPDATE ManageOptions SET [Controlvalue] = @Controlvalue WHERE [Controlname] = @Controlname";
+                SqliteCommand cmd = new SqliteCommand(command, con);
+                cmd.Parameters.AddWithValue("@Controlname", control.ControlName);
+                cmd.Parameters.AddWithValue("@Controlvalue", control.ControlValue);
 
                 try
                 {
                     con.Open();
-                    int c = cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
                 }
-                catch 
+                catch
                 {
                     throw new ApplicationException("Could not update control");
                 }
@@ -994,58 +935,24 @@ namespace BussinessLayer
         #endregion Update Control
 
         #region Update an option
-
-        //public void updateOption(ManageOptions option)
-        //{
-
-        //    using (OleDbConnection con = new OleDbConnection(ConnectionString))
-        //    {
-        //        //string command = "UPDATE manageOptions SET moValue = @moValue WHERE (moName = @moName)";
-
-        //        string command = "UPDATE manageOptions SET moValue =" + option.MoValue +" WHERE moName = "+ option.MoName+ ";";
-
-
-        //        //string command = "UPDATE Control SET [Controlvalue] = '4' WHERE [Controlname] = 'Testduration'";
-        //        OleDbCommand cmd = new OleDbCommand(command, con);
-        //        cmd.Parameters.AddWithValue("@moName", option.MoName);
-        //        cmd.Parameters.AddWithValue("@moValue", option.MoValue);
-
-        //        try
-        //        {
-        //            con.Open();
-        //            int c = cmd.ExecuteNonQuery();
-        //        }
-        //        catch
-        //        {
-        //            throw new ApplicationException("Could not update option");
-        //        }
-        //    }
-        //}
-
         public void updateOption(ManageOptions option)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-                //string command = "UPDATE manageOptions SET moValue = @moValue WHERE (moName = @moName)";
-
-                //string command = "UPDATE [manageOptions] SET moValue = ? WHERE moName = ? ;";
-                string command = "UPDATE manageOptions SET [moValue] = \"" + option.MoValue +"\" WHERE [moName] = \"" + option.MoName + "\";";
-
-                //string command = "UPDATE Control SET [Controlvalue] = '4' WHERE [Controlname] = 'Testduration'";
-                OleDbCommand cmd = new OleDbCommand(command, con);
-
-                //cmd.Parameters.AddWithValue("@moName1", option.MoName);
-                //cmd.Parameters.AddWithValue("@moValue1", option.MoValue);
+                string command = "UPDATE ManageOptions SET [moValue] = @moValue WHERE [moName] = @moName";
+                SqliteCommand cmd = new SqliteCommand(command, con);
+                cmd.Parameters.AddWithValue("@moValue", option.MoValue);
+                cmd.Parameters.AddWithValue("@moName", option.MoName);
 
                 try
                 {
                     con.Open();
-                    int c = cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
-                    
+
                     throw new ApplicationException(ex.Message);
                 }
             }
@@ -1056,24 +963,21 @@ namespace BussinessLayer
         public void updateUserSkill(UserSkill userSkill)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-               
+                string command = "UPDATE UserSkills SET [Speed] = @Speed, [Accuracy] = @Accuracy WHERE " +
+                    "[Username] = @Username AND [SkillID] = @SkillID";
 
-                string command = "UPDATE  UserSkills Set [Speed] = \"" + userSkill.Speed +
-                    "\", [Accuracy] = \"" + userSkill.Accuracy + "\" WHERE " +
-                    "[Username] = \"" + userSkill.UserName + "\" AND [SkillID] = \"" +
-                    userSkill.SkillID + "\"";
-
-                //string command = "UPDATE Control SET [Controlvalue] = '4' WHERE [Controlname] = 'Testduration'";
-                OleDbCommand cmd = new OleDbCommand(command, con);
-
-                
+                SqliteCommand cmd = new SqliteCommand(command, con);
+                cmd.Parameters.AddWithValue("@Speed", userSkill.Speed);
+                cmd.Parameters.AddWithValue("@Accuracy", userSkill.Accuracy);
+                cmd.Parameters.AddWithValue("@Username", userSkill.UserName);
+                cmd.Parameters.AddWithValue("@SkillID", userSkill.SkillID);
 
                 try
                 {
                     con.Open();
-                    int c = cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
                 }
                 catch (Exception ex)
                 {
@@ -1089,33 +993,28 @@ namespace BussinessLayer
         public void updateUserSettings(UserSettings option)
         {
 
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-                //string command = "UPDATE manageOptions SET moValue = @moValue WHERE (moName = @moName)";
+                string command = "UPDATE Usersettings SET [moValue] = @moValue WHERE [moName] = @moName AND " +
+                    "Username = @Username";
 
-                //string command = "UPDATE [manageOptions] SET moValue = ? WHERE moName = ? ;";
-                string command = "UPDATE Usersettings SET [moValue] = \"" + option.MoValue + "\" WHERE [moName] = \"" + option.MoName + "\" AND " +
-                    "Username = \"" + option.Username + "\";";
-
-                //string command = "UPDATE Control SET [Controlvalue] = '4' WHERE [Controlname] = 'Testduration'";
-                OleDbCommand cmd = new OleDbCommand(command, con);
-
-                //cmd.Parameters.AddWithValue("@moName1", option.MoName);
-                //cmd.Parameters.AddWithValue("@moValue1", option.MoValue);
+                SqliteCommand cmd = new SqliteCommand(command, con);
+                cmd.Parameters.AddWithValue("@moValue", option.MoValue);
+                cmd.Parameters.AddWithValue("@moName", option.MoName);
+                cmd.Parameters.AddWithValue("@Username", option.Username);
 
                 try
                 {
                     con.Open();
-                    int c = cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
-                    
+
                     throw new ApplicationException(ex.Message);
                 }
             }
         }
-        
 
 
         #endregion Update
@@ -1126,22 +1025,19 @@ namespace BussinessLayer
 
         public void DeleteTestDifficultKey(TestDifficultKeys mykey)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-                string insertCommand = "DELETE FROM Testdifficultkeys " +
-                    "WHERE [TestID] = " + int.Parse(mykey.TestID) + " AND "
-                    + "[Keyname] = \"" + mykey.Keyname + "\"";
+                string deleteCommand = "DELETE FROM TestDifficultKeys " +
+                    "WHERE [TestID] = @TestID AND [Keyname] = @Keyname";
 
-
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
-                //cmd.Parameters.AddWithValue("@TestID", test.TestID);
-
-
+                SqliteCommand cmd = new SqliteCommand(deleteCommand, con);
+                cmd.Parameters.AddWithValue("@TestID", int.Parse(mykey.TestID));
+                cmd.Parameters.AddWithValue("@Keyname", mykey.Keyname);
 
                 try
                 {
                     con.Open();
-                    int m = cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
 
                 }
                 catch (Exception ex)
@@ -1153,22 +1049,19 @@ namespace BussinessLayer
 
         public void DeleteTestDifficultKey(PracticeDifficultKeys mykey)
         {
-            using (OleDbConnection con = new OleDbConnection(ConnectionString))
+            using (SqliteConnection con = new SqliteConnection(ConnectionString))
             {
-                string insertCommand = "DELETE FROM PracticeDifficultkeys " +
-                    "WHERE Username = \"" + mykey.Username + "\"" +
-                    " AND Keyname = \"" + mykey.Keyname + "\"";
+                string deleteCommand = "DELETE FROM PracticeDifficultKeys " +
+                    "WHERE Username = @Username AND Keyname = @Keyname";
 
-
-                OleDbCommand cmd = new OleDbCommand(insertCommand, con);
-                //cmd.Parameters.AddWithValue("@TestID", test.TestID);
-
-
+                SqliteCommand cmd = new SqliteCommand(deleteCommand, con);
+                cmd.Parameters.AddWithValue("@Username", mykey.Username);
+                cmd.Parameters.AddWithValue("@Keyname", mykey.Keyname);
 
                 try
                 {
                     con.Open();
-                    int m = cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
 
                 }
                 catch (Exception ex)

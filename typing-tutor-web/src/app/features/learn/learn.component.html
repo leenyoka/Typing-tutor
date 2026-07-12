@@ -1,0 +1,23 @@
+<div class="results-page">
+  <div class="card wide learn-card">
+    <h1>Learn to Touch Type</h1>
+
+    <div class="learn-layout">
+      <nav class="lesson-nav">
+        @for (lesson of lessons; track lesson.title; let i = $index) {
+          <button [class.active]="i === activeIndex()" (click)="select(i)">{{ lesson.title }}</button>
+        }
+      </nav>
+
+      <div class="lesson-body">
+        @for (line of lessons[activeIndex()].body; track line) {
+          <p>{{ line }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      <a routerLink="/tutor">Back to Menu</a>
+    </div>
+  </div>
+</div>

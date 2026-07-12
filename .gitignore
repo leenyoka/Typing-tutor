@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+.vs/
+*.user
+
+# One-time migration output: regenerate via export-mdb-data.ps1 rather than committing —
+# contains plaintext passwords from the source .mdb in an easily greppable form.
+Typing Tutor/Typing Tutor/Database/migrate-mdb-to-sqlite/data.sql
+
+# Angular
+typing-tutor-web/node_modules/
+typing-tutor-web/dist/
+typing-tutor-web/.angular/

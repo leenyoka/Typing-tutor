@@ -1,0 +1,36 @@
+<div class="results-page">
+  <div class="card wide">
+    <h1>Hand Breakdown</h1>
+
+    @if (session.lastResult()) {
+      <table>
+        <thead>
+          <tr>
+            <th>Hand</th>
+            <th>Finger</th>
+            <th>Presses</th>
+            <th>Errors</th>
+            <th>Accuracy</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of stats(); track row.hand + row.finger) {
+            <tr>
+              <td>{{ row.hand }}</td>
+              <td>{{ row.finger }}</td>
+              <td>{{ row.presses }}</td>
+              <td>{{ row.errors }}</td>
+              <td>{{ row.accuracy }}%</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p>No results yet.</p>
+    }
+
+    <div class="actions">
+      <a routerLink="/results">Back to Results</a>
+    </div>
+  </div>
+</div>
